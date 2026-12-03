@@ -60,8 +60,9 @@ button:focus-visible, .f.click:focus-visible { outline: 3px solid var(--accent);
 .intro { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px 24px; display: grid; gap: 16px; }
 .intro h1 { font-family: var(--font-form); font-size: clamp(32px, 7vw, 48px); font-weight: 900; color: var(--accent); line-height: 1.15; }
 .intro p { margin: 0; max-width: 62ch; }
-.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-.rule { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+.rule { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; justify-items: start; }
+.rule .chip { height: 24px; }
 .rule b { font-size: 14px; }
 .rule span { font-size: 13px; color: var(--muted); }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; width: fit-content; }
@@ -170,7 +171,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="rules">
       <div class="rule"><span class="chip y">一般疏失 +10</span><b>漏填、填錯、前後矛盾</b><span>需要補正，現場無法處理的才退件。</span></div>
       <div class="rule"><span class="chip r">詐騙警訊 +20</span><b>看起來合規，但不對勁</b><span>要啟動關懷提問或照會本人。</span></div>
-      <div class="rule"><span class="chip n">點錯 −5 分</span><b>沒問題的欄位不要亂點</b><span>全部找到才有加分：沒點錯 +30、點錯 1～2 次 +15；點錯不超過 2 次才有秒數加分，剩 40 秒以上 +30。</span></div>
+      <div class="rule"><span class="chip n">點錯 −5 分</span><b>沒問題的欄位不要亂點</b><span>全部找到且點錯不超過 2 次，就有額外加分；符合前項時，剩餘時間越多，加分越多。</span></div>
     </div>
     <div class="row"><button class="btn" id="startBtn" type="button">開始找碴</button><button class="btn ghost" id="answersBtn" type="button">直接看解答</button><span class="toast" id="bestLine"></span></div>
   </section>
@@ -225,7 +226,7 @@ const FIELDS1 = [
   { id: "policy", label: "保單號碼", v: "Q123456789", span: "s3" },
   { id: "date", label: "申請日期", v: "民國 115 年 10 月 29 日", span: "s3" },
   { sec: "A1　要保人／被保險人聯絡資訊變更 · 要保人" },
-  { id: "addr", label: "要保人聯絡地址", v: "241-03　新北市 三重區 重新路三段 88 號 5 樓", span: "s6" },
+  { id: "addr", label: "要保人聯絡地址", v: "241003　新北市 三重區 重新路三段 88 號 5 樓", span: "s6" },
   { id: "home", label: "要保人住所（戶籍地址）【請擇一勾選】", v: '<span class="box">如下</span><span class="box on">同上述聯絡地址</span>', span: "s6" },
   { id: "email", label: "E-mail", v: "ml.chen0314@mail.com", span: "s3" },
   { id: "mobile", label: "聯絡電話（行動）", v: "0928-617-305", span: "s3" },
@@ -238,7 +239,7 @@ const FIELDS1 = [
   { sec: "業務員／送件人" },
   { id: "agent", label: "業務員／送件人簽名", v: '<span class="hand">王建宏</span>', span: "s2" },
   { id: "agentphone", label: "電話", v: "0928-617-305", span: "s2" },
-  { id: "agentno", label: "業務員登錄字號", v: "0113-25806", span: "s2" },
+  { id: "agentno", label: "業務員登錄字號", v: "0113025806", span: "s2" },
   { sec: "要保人／被保險人簽章" },
   { id: "sign", label: "要保人簽名", v: "", span: "s3" },
   { id: "idno", label: "要保人身分證統一編號", v: "A22345678　生日：51 年 3 月 14 日", span: "s3" },
@@ -260,13 +261,13 @@ const FIELDS2 = [
   { id: "policy", label: "個人保險 · 保單號碼", v: "H260901234", span: "s2" },
   { id: "rel", label: "與主被保險人關係", v: '<span class="box on">本人</span><span class="box">配偶</span><span class="box">子女</span><span class="box">父母</span>', span: "s6" },
   { id: "insured", label: "被保險人姓名", v: "林雅婷", span: "s2", half: true },
-  { id: "idno", label: "身分證統一編號", v: "B223456781", span: "s2", half: true },
+  { id: "idno", label: "身分證統一編號", v: "B223456782", span: "s2", half: true },
   { id: "birth", label: "出生日期", v: "中華民國 70 年 5 月 8 日", span: "s2" },
   { id: "phone", label: "聯絡電話", v: "0912-480-631", span: "s2" },
-  { id: "addr", label: "聯絡地址", v: "235-02　新北市 中和區 景平路 120 號 3 樓", span: "s4" },
+  { id: "addr", label: "聯絡地址", v: "235002　新北市 中和區 景平路 120 號 3 樓", span: "s4" },
   { sec: "領取方式" },
   { id: "paytype", label: "給付方式", v: '<span class="box on">匯款至受益人帳戶</span><span class="box">保險金信託</span>', span: "s6" },
-  { id: "payacct", label: "戶名／銀行／帳號", v: "戶名：張家銘　仁和銀行 中和分行　通匯代碼 812-0676　帳號 2067-4415-8890-12", span: "s6" },
+  { id: "payacct", label: "戶名／銀行／帳號", v: "戶名：張家銘　仁和銀行 中和分行　帳號 2067-4415-8890-12", span: "s6" },
   { id: "notify", label: "通知書", v: '<span class="box on">以行動電話簡訊通知（同上聯絡電話）</span><span class="box">E-MAIL</span>', span: "s6" },
   { sec: "申請類別／申請項目" },
   { id: "type", label: "申請類別", v: '<span class="box on">疾病</span><span class="box">意外</span>', span: "s2" },
@@ -278,7 +279,7 @@ const FIELDS2 = [
   { sec: "檢附文件一　診斷證明書（安和綜合醫院）" },
   { id: "diag", label: "診斷", v: "急性膽囊炎", span: "s2" },
   { id: "accdate", label: "初診日期", v: "115 年 9 月 18 日", span: "s2" },
-  { id: "stay", label: "住院期間", v: "115/09/20–09/26，共 7 日", span: "s2" },
+  { id: "stay", label: "住院期間", v: "115/09/20–115/09/26", span: "s2" },
   { id: "surg", label: "手術", v: "115/09/21　腹腔鏡膽囊切除術", span: "s3" },
   { id: "doc", label: "醫師簽章", v: '<span class="hand">周志遠</span>', span: "s3" },
   { id: "stamp", label: "醫療院所關防", v: '<span class="stamp-empty">（空白）</span>', span: "s6" },
@@ -524,7 +525,7 @@ function cardHtml(e, i, got) {
   return `<div class="card ${e.kind}">
       <div class="row"><span class="chip ${e.kind}">${i + 1} · ${e.kind === "r" ? "詐騙警訊" : "一般疏失"}</span>${status}</div>
       <h3>${e.title}</h3>
-      <dl><dt>錯在哪</dt><dd>${e.where}</dd><dt>會造成</dt><dd>${e.impact}</dd><dt>臨櫃怎麼做</dt><dd>${e.counter}</dd><dt>優化建議</dt><dd>${e.prevent}</dd></dl>
+      <dl><dt>${e.kind === "r" ? "可疑在哪" : "錯在哪"}</dt><dd>${e.where}</dd><dt>${e.kind === "r" ? "可能風險" : "會造成"}</dt><dd>${e.impact}</dd><dt>臨櫃怎麼做</dt><dd>${e.counter}</dd><dt>優化建議</dt><dd>${e.prevent}</dd></dl>
     </div>`;
 }
 
