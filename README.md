@@ -2,7 +2,7 @@
 
 ## 立即遊玩
 
-📄 **[申請書找碴王](https://rachellim02.github.io/Internship-Project/zhaocha/)**：在 60 秒內找出申請書上的一般疏失與詐騙警訊（契約變更、保險金申請、終止契約三關）
+📄 **[申請書找碴王](https://zhaocha-king.github.io/Internship-Project/zhaocha/)**：在 60 秒內找出申請書上的一般疏失與詐騙警訊（契約變更、保險金申請、終止契約三關）
 
 ## 資料夾說明
 
